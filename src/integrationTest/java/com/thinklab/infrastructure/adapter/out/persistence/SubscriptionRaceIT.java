@@ -10,6 +10,9 @@ import com.thinklab.application.usecase.InitiatePlanUseCase;
 import com.thinklab.application.usecase.InitiateSubscriptionUseCase;
 import com.thinklab.application.usecase.RetrieveSubscriptionUseCase;
 import com.thinklab.domain.exception.InvalidSubscriptionStatusException;
+import com.thinklab.domain.model.Subscription;
+import com.thinklab.domain.model.Subscription.SubscriptionStatus;
+import com.thinklab.domain.repository.SubscriptionRepository;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import io.micronaut.test.support.TestPropertyProvider;
 import jakarta.inject.Inject;
@@ -51,6 +54,7 @@ class SubscriptionRaceIT implements TestPropertyProvider {
     @Inject ControlSubscriptionUseCase control;
     @Inject ChangeSubscriptionPlanUseCase changePlan;
     @Inject RetrieveSubscriptionUseCase retrieve;
+    @Inject SubscriptionRepository subscriptions;
 
     private String activePlan() {
         String code = "R" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
@@ -61,6 +65,10 @@ class SubscriptionRaceIT implements TestPropertyProvider {
 
     private static List<String> collect(Flux<String> results) {
         return results.collectList().block(Duration.ofSeconds(30));
+    }
+
+    private static Mono<String> outcome(String name, Mono<Void> request) {
+        return request.thenReturn(name).onErrorResume(e -> Mono.just(e.getClass().getSimpleName()));
     }
 
     @Test
@@ -111,12 +119,19 @@ class SubscriptionRaceIT implements TestPropertyProvider {
         UUID organisation = UUID.randomUUID();
         var subscription = initiateSubscription.execute(organisation, new SubscriptionPlanRequest(activePlan()), EXECUTOR).block();
 
-        List<String> results = collect(Flux.just(ControlSubscriptionUseCase.Action.ACTIVATE, ControlSubscriptionUseCase.Action.CANCEL)
-                .flatMap(action -> control.execute(subscription.id(), organisation, action, EXECUTOR).thenReturn(action.name()).onErrorResume(e -> Mono.just("REFUSED")), 2));
+        // Both requests read the subscription before either writes. Through the use case, the cancellation could read what the activation
+        // wrote, and cancelling a subscription that is ACTIVE is allowed: two winners, one after the other, and no race.
+        Subscription first = subscriptions.findById(subscription.id(), organisation).block();
+        Subscription second = subscriptions.findById(subscription.id(), organisation).block();
 
-        List<String> winners = results.stream().filter(r -> !"REFUSED".equals(r)).toList();
+        List<String> results = collect(Flux.merge(
+                outcome("ACTIVE", subscriptions.updateStatus(subscription.id(), SubscriptionStatus.ACTIVE, first.activate(EXECUTOR))),
+                outcome("CANCELLED", subscriptions.updateStatus(subscription.id(), SubscriptionStatus.CANCELLED, second.cancel(EXECUTOR)))));
+
+        String refused = InvalidSubscriptionStatusException.class.getSimpleName();
+        List<String> winners = results.stream().filter(r -> !refused.equals(r)).toList();
         assertEquals(1, winners.size(), results.toString());
-        String expected = "ACTIVATE".equals(winners.get(0)) ? "ACTIVE" : "CANCELLED";
+        String expected = winners.get(0);
         assertEquals(expected, retrieve.byId(subscription.id(), organisation).block().status());
     }
 }
