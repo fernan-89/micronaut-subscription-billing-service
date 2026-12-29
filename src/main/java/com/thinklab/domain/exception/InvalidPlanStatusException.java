@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /**
  * Domain Exception: an illegal lifecycle move or edit on a {@link com.thinklab.domain.model.Plan}.
  *

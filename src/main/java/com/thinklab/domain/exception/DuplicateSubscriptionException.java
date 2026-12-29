@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /**
  * Domain Exception: Thrown when an Subscription is initiated while the organisation already has a non-cancelled subscription
  * (at most one per organisation).

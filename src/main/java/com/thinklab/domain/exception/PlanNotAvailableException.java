@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /**
  * Domain Exception: a subscription was pointed at a plan that does not exist or is not ACTIVE (a DRAFT is not on sale yet, a
  * RETIRED one no longer is).
