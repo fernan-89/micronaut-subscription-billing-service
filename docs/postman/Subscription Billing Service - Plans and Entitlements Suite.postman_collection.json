@@ -27,159 +27,11 @@
   "info": {
     "_exporter_id": "39879181",
     "_postman_id": "d3e5f7a9-1b2c-4d4e-8f6a-8b0c2d4e6f8a",
-    "description": "Enterprise-grade E2E Postman Suite for the Subscription Billing Service Domain (BIAN-aligned, ADR-001/005/013/019/030/031/032). Drafts, edits and activates a Plan, subscribes a tenant (TRIALING), asserts entitlement/evaluate for a limit, an unlimited feature, a feature the plan leaves out, a plan change, a PAST_DUE grace period and a SUSPENDED subscription, walks the Subscription lifecycle (activate, mark-past-due, suspend, cancel) and reads both audit ledgers; negative cases cover validation, the plan lifecycle rules, \"one current subscription per organisation\", plans that are not on sale, tenant isolation and the absence of DELETE, with RFC 7807 error_code assertions. Plans are platform-wide, so every run drafts its own plan codes; subscriptions use their own generated tenant id (billingOrganisationId), so it needs no organisationId from the Party Reference Data Directory.",
+    "description": "Enterprise-grade E2E Postman Suite for the Subscription Billing Service Domain (BIAN-aligned, ADR-001/005/013/019/030/031/032). Drafts, edits and activates a Plan, subscribes a tenant (TRIALING), asserts entitlement/evaluate for a limit, an unlimited feature, a feature the plan leaves out, a plan change, a PAST_DUE grace period and a SUSPENDED subscription, walks the Subscription lifecycle (activate, mark-past-due, suspend, cancel) and reads both audit ledgers; negative cases cover validation, the plan lifecycle rules, \"one current subscription per organisation\", plans that are not on sale, with RFC 7807 error_code assertions. Plans are platform-wide, so every run drafts its own plan codes; subscriptions use their own generated tenant id (billingOrganisationId), so it needs no organisationId from the Party Reference Data Directory. The rules that every service shares (another organisation, an id nobody has or that is not one, a header that is missing, no DELETE, the health of the service) are checked by the common suite of thinklab-platform (its docs/adr/002), on every route that is accepted here.",
     "name": "Subscription Billing Service - Plans, Subscriptions and Entitlements Suite",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
-    {
-      "item": [
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('Health status is UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "Health Check (Aggregated)",
-          "request": {
-            "header": [],
-            "method": "GET",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "health"
-              ],
-              "raw": "{{base_url}}/health"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('Liveness status is UP or UNKNOWN (no probe contributors registered)', () => pm.expect(['UP', 'UNKNOWN']).to.include(pm.response.json().status));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "Liveness Probe",
-          "request": {
-            "header": [],
-            "method": "GET",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "health",
-                "liveness"
-              ],
-              "raw": "{{base_url}}/health/liveness"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('Readiness status is UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "Readiness Probe",
-          "request": {
-            "header": [],
-            "method": "GET",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "health",
-                "readiness"
-              ],
-              "raw": "{{base_url}}/health/readiness"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('Contains JVM metrics', () => pm.expect(pm.response.text()).to.include('jvm_memory'));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "Prometheus Metrics",
-          "request": {
-            "header": [],
-            "method": "GET",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "prometheus"
-              ],
-              "raw": "{{base_url}}/prometheus"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('Returns Swagger UI HTML', () => pm.expect(pm.response.text()).to.include('swagger-ui'));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "Swagger UI",
-          "request": {
-            "header": [],
-            "method": "GET",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "swagger-ui",
-                "index.html"
-              ],
-              "raw": "{{base_url}}/swagger-ui/index.html"
-            }
-          }
-        }
-      ],
-      "name": "00. Infrastructure & Telemetry"
-    },
     {
       "item": [
         {
@@ -1314,45 +1166,6 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status is 400 Bad Request', () => pm.response.to.have.status(400));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "01. Initiate Plan - Missing X-Executor Header (400)",
-          "request": {
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"code\": \"NOEXEC\",\n  \"name\": \"n\",\n  \"entitlements\": {}\n}"
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "method": "POST",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "subscription-billing",
-                "v1",
-                "plan",
-                "initiate"
-              ],
-              "raw": "{{base_url}}/subscription-billing/v1/plan/initiate"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
                   "pm.test('Status is 400', () => pm.response.to.have.status(400));",
                   "const json = pm.response.json();",
                   "pm.test('RFC 7807 error_code is ERR-VALIDATION-00400', () => {",
@@ -1686,73 +1499,6 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
-                  "const json = pm.response.json();",
-                  "pm.test('RFC 7807 error_code is ERR-SUB-00404', () => {",
-                  "    pm.expect(json.status).to.eql(404);",
-                  "    pm.expect(json.error_code).to.eql('ERR-SUB-00404');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "09. Retrieve Plan - Non-existent UUID (404)",
-          "request": {
-            "header": [],
-            "method": "GET",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "subscription-billing",
-                "v1",
-                "plan",
-                "00000000-0000-0000-0000-000000000000",
-                "retrieve"
-              ],
-              "raw": "{{base_url}}/subscription-billing/v1/plan/00000000-0000-0000-0000-000000000000/retrieve"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 400 Bad Request', () => pm.response.to.have.status(400));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "10. Retrieve Plan - Malformed UUID Path (400)",
-          "request": {
-            "header": [],
-            "method": "GET",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "subscription-billing",
-                "v1",
-                "plan",
-                "not-a-uuid",
-                "retrieve"
-              ],
-              "raw": "{{base_url}}/subscription-billing/v1/plan/not-a-uuid/retrieve"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
                   "pm.test('Status is 409', () => pm.response.to.have.status(409));",
                   "const json = pm.response.json();",
                   "pm.test('RFC 7807 error_code is ERR-SUB-00409', () => {",
@@ -1829,48 +1575,6 @@
               {
                 "key": "X-Tenant-Id",
                 "value": "{{billingOrganisationId}}"
-              },
-              {
-                "key": "X-Executor",
-                "value": "{{executor}}"
-              }
-            ],
-            "method": "POST",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "subscription-billing",
-                "v1",
-                "initiate"
-              ],
-              "raw": "{{base_url}}/subscription-billing/v1/initiate"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 400 Bad Request', () => pm.response.to.have.status(400));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "13. Initiate Subscription - Missing X-Tenant-Id Header (400)",
-          "request": {
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"planCode\": \"{{planCode2}}\"\n}"
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
               },
               {
                 "key": "X-Executor",
@@ -2149,91 +1853,6 @@
               }
             }
           ],
-          "name": "19. Retrieve Subscription - Another tenant's subscription answers like a missing one (404)",
-          "request": {
-            "header": [
-              {
-                "key": "X-Tenant-Id",
-                "value": "00000000-0000-0000-0000-000000000001"
-              }
-            ],
-            "method": "GET",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "subscription-billing",
-                "v1",
-                "{{subscriptionId2}}",
-                "retrieve"
-              ],
-              "raw": "{{base_url}}/subscription-billing/v1/{{subscriptionId2}}/retrieve"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
-                  "const json = pm.response.json();",
-                  "pm.test('RFC 7807 error_code is ERR-SUB-00404', () => {",
-                  "    pm.expect(json.status).to.eql(404);",
-                  "    pm.expect(json.error_code).to.eql('ERR-SUB-00404');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "20. Control: Cancel - Another tenant cannot cancel it (404)",
-          "request": {
-            "header": [
-              {
-                "key": "X-Tenant-Id",
-                "value": "00000000-0000-0000-0000-000000000001"
-              },
-              {
-                "key": "X-Executor",
-                "value": "{{executor}}"
-              }
-            ],
-            "method": "PUT",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "subscription-billing",
-                "v1",
-                "{{subscriptionId2}}",
-                "control",
-                "cancel"
-              ],
-              "raw": "{{base_url}}/subscription-billing/v1/{{subscriptionId2}}/control/cancel"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
-                  "const json = pm.response.json();",
-                  "pm.test('RFC 7807 error_code is ERR-SUB-00404', () => {",
-                  "    pm.expect(json.status).to.eql(404);",
-                  "    pm.expect(json.error_code).to.eql('ERR-SUB-00404');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
           "name": "21. Retrieve current Subscription - A tenant with none (404)",
           "request": {
             "header": [
@@ -2269,41 +1888,6 @@
               }
             }
           ],
-          "name": "22. Retrieve Subscription - Malformed UUID Path (400)",
-          "request": {
-            "header": [
-              {
-                "key": "X-Tenant-Id",
-                "value": "{{billingOrganisationId}}"
-              }
-            ],
-            "method": "GET",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "subscription-billing",
-                "v1",
-                "not-a-uuid",
-                "retrieve"
-              ],
-              "raw": "{{base_url}}/subscription-billing/v1/not-a-uuid/retrieve"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 400 Bad Request', () => pm.response.to.have.status(400));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
           "name": "23. Evaluate entitlement - Missing feature (400)",
           "request": {
             "header": [
@@ -2324,40 +1908,6 @@
                 "evaluate"
               ],
               "raw": "{{base_url}}/subscription-billing/v1/entitlement/evaluate"
-            }
-          }
-        },
-        {
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Not allowed', () => pm.expect([404, 405]).to.include(pm.response.code));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "name": "24. Delete - There is no DELETE (404 or 405)",
-          "request": {
-            "header": [
-              {
-                "key": "X-Tenant-Id",
-                "value": "{{billingOrganisationId}}"
-              }
-            ],
-            "method": "DELETE",
-            "url": {
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "subscription-billing",
-                "v1",
-                "{{subscriptionId2}}"
-              ],
-              "raw": "{{base_url}}/subscription-billing/v1/{{subscriptionId2}}"
             }
           }
         },
