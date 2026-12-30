@@ -3,7 +3,6 @@ package com.thinklab.infrastructure.adapter.out.persistence.repository;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.Updates;
-import com.mongodb.reactivestreams.client.MongoClient;
 import com.mongodb.reactivestreams.client.MongoCollection;
 import com.thinklab.domain.exception.DuplicatePlanException;
 import com.thinklab.domain.exception.PlanNotFoundException;
@@ -14,7 +13,8 @@ import com.thinklab.domain.repository.PlanRepository;
 import com.thinklab.infrastructure.adapter.out.persistence.entity.AuditEntryDocument;
 import com.thinklab.infrastructure.adapter.out.persistence.entity.PlanDocument;
 import com.thinklab.infrastructure.adapter.out.persistence.entity.PlanDocument.PlanPersistenceMapper;
-import io.micronaut.context.annotation.Property;
+import com.thinklab.kit.data.MongoFailures;
+import com.thinklab.kit.data.ServiceDatabase;
 import jakarta.inject.Singleton;
 import org.bson.conversions.Bson;
 import reactor.core.publisher.Flux;
@@ -27,29 +27,27 @@ import java.util.UUID;
 /**
  * MongoDB Reactive Repository Adapter for Plans. Every transition is one atomic {@code $set} + {@code $push} that also appends
  * the forensic audit entry, so state and ledger can never diverge. The unique index on {@code code}
- * ({@link BillingIndexInitializer}) is what makes a duplicate code impossible, even under concurrent creation.
+ * ({@link PlanIndexes}) is what makes a duplicate code impossible, even under concurrent creation.
  */
 @Singleton
 public class PlanMongoRepositoryAdapter implements PlanRepository {
 
-    private final MongoClient mongoClient;
-    private final String database;
+    static final String COLLECTION_NAME = "plans";
+    private final ServiceDatabase database;
 
-    public PlanMongoRepositoryAdapter(MongoClient mongoClient, @Property(name = "mongodb.uri") String mongoUri) {
-        this.mongoClient = mongoClient;
-        this.database = MongoSupport.database(mongoUri);
+    public PlanMongoRepositoryAdapter(ServiceDatabase database) {
+        this.database = database;
     }
 
     private MongoCollection<PlanDocument> collection() {
-        return mongoClient.getDatabase(database).getCollection(MongoSupport.PLANS_COLLECTION, PlanDocument.class)
-                .withCodecRegistry(MongoSupport.POJO_CODEC_REGISTRY);
+        return database.collection(COLLECTION_NAME, PlanDocument.class);
     }
 
     @Override
     public Mono<Plan> create(Plan plan) {
         return Mono.from(collection().insertOne(PlanPersistenceMapper.toDocument(plan)))
                 .map(result -> plan)
-                .onErrorMap(e -> MongoSupport.isDuplicateOn(e, BillingIndexInitializer.PLAN_CODE_INDEX),
+                .onErrorMap(e -> MongoFailures.isDuplicateKey(e, PlanIndexes.CODE),
                         e -> new DuplicatePlanException("A plan with code " + plan.getCode() + " already exists."));
     }
 

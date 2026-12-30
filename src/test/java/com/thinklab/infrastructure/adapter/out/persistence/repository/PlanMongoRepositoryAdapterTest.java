@@ -17,6 +17,7 @@ import com.thinklab.domain.model.Plan;
 import com.thinklab.domain.model.Plan.PlanStatus;
 import com.thinklab.infrastructure.adapter.out.persistence.entity.PlanDocument;
 import com.thinklab.infrastructure.adapter.out.persistence.entity.PlanDocument.PlanPersistenceMapper;
+import com.thinklab.kit.data.ServiceDatabase;
 import org.bson.BsonDocument;
 import org.bson.BsonObjectId;
 import org.bson.codecs.configuration.CodecRegistries;
@@ -68,7 +69,7 @@ class PlanMongoRepositoryAdapterTest {
         when(mongoClient.getDatabase("billing_db")).thenReturn(mongoDatabase);
         when(mongoDatabase.getCollection("plans", PlanDocument.class)).thenReturn(collection);
         when(collection.withCodecRegistry(any())).thenReturn(collection);
-        adapter = new PlanMongoRepositoryAdapter(mongoClient, "mongodb://localhost:27017/billing_db");
+        adapter = new PlanMongoRepositoryAdapter(new ServiceDatabase(mongoClient, "mongodb://localhost:27017/billing_db"));
         plan = Plan.createNew(id, "TEAM", "Team", Map.of("assets", 5L), "admin");
     }
 

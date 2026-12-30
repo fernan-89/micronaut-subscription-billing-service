@@ -17,6 +17,7 @@ import com.thinklab.domain.model.Subscription;
 import com.thinklab.domain.model.Subscription.SubscriptionStatus;
 import com.thinklab.infrastructure.adapter.out.persistence.entity.SubscriptionDocument;
 import com.thinklab.infrastructure.adapter.out.persistence.entity.SubscriptionDocument.SubscriptionPersistenceMapper;
+import com.thinklab.kit.data.ServiceDatabase;
 import org.bson.BsonDocument;
 import org.bson.BsonObjectId;
 import org.bson.codecs.configuration.CodecRegistries;
@@ -69,7 +70,7 @@ class SubscriptionMongoRepositoryAdapterTest {
         when(mongoClient.getDatabase("billing_db")).thenReturn(mongoDatabase);
         when(mongoDatabase.getCollection("subscriptions", SubscriptionDocument.class)).thenReturn(collection);
         when(collection.withCodecRegistry(any())).thenReturn(collection);
-        adapter = new SubscriptionMongoRepositoryAdapter(mongoClient, "mongodb://localhost:27017/billing_db");
+        adapter = new SubscriptionMongoRepositoryAdapter(new ServiceDatabase(mongoClient, "mongodb://localhost:27017/billing_db"));
         subscription = Subscription.createNew(id, tenant, "TEAM", "admin");
     }
 
